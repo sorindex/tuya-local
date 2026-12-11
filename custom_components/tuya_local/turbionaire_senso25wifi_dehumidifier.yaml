@@ -1,0 +1,111 @@
+name: Dehumidifier
+products:
+  - id: j9tsejjyaxve7ard
+    manufacturer: Turbionaire
+    model: Senso 25 wifi
+entities:
+  - entity: humidifier
+    class: dehumidifier
+    translation_only_key: extended
+    dps:
+      - id: 1
+        name: switch
+        type: boolean
+      - id: 2
+        name: humidity
+        type: integer
+        range:
+          min: 30
+          max: 80
+        mapping:
+          - step: 5
+      - id: 5
+        name: mode
+        type: string
+        mapping:
+          - dps_val: Auto
+            value: auto
+          - dps_val: Continuities  # sic: actual value sent by the device; not a typo
+            value: laundry
+      - id: 6
+        name: current_humidity
+        type: integer
+  - entity: fan
+    dps:
+      - id: 1
+        type: boolean
+        name: switch
+      - id: 4
+        type: string
+        name: speed
+        mapping:
+          - dps_val: low
+            value: 50
+          - dps_val: high
+            value: 100
+  - entity: sensor
+    class: temperature
+    dps:
+      - id: 7
+        type: integer
+        name: sensor
+        unit: C
+        class: measurement
+  - entity: switch
+    translation_key: sleep
+    category: config
+    dps:
+      - id: 14
+        type: boolean
+        name: switch
+  - entity: lock
+    translation_key: child_lock
+    category: config
+    dps:
+      - id: 16
+        type: boolean
+        name: lock
+  - entity: binary_sensor
+    translation_key: tank_full
+    dps:
+      - id: 19
+        type: bitfield
+        name: sensor
+        mapping:
+          # Bits per Tuya data model: 1 = FULL, 2 = E2, 4 = Cleaning
+          - dps_val: 1
+            value: true
+          - value: false
+  - entity: binary_sensor
+    class: problem
+    category: diagnostic
+    dps:
+      - id: 19
+        type: bitfield
+        name: sensor
+        mapping:
+          - dps_val: 2  # E2
+            value: true
+          - dps_val: 4  # Cleaning
+            value: true
+          - dps_val: 0
+            value: false
+          - dps_val: 1  # Tank full alone: has its own sensor
+            value: false
+          - value: true  # Unknown bits
+      - id: 19
+        type: bitfield
+        name: fault_code
+      - id: 19
+        type: bitfield
+        name: description
+        mapping:
+          - dps_val: 0
+            value: ok
+          - dps_val: 2
+            # Per the Turbionaire Senso 25 manual
+            value: Humidity sensor fault (E2)
+          - dps_val: 4
+            value: Cleaning needed
+          - dps_val: 1
+            value: Tank full
